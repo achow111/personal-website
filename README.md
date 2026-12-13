@@ -1,3 +1,3 @@
 # Aaron Chow
 
-[aaron-chow.vercel.app](https://aaron-chow.vercel.app)
+This is my personal website, where I share my work, projects, and latest chess win.
