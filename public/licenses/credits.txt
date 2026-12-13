@@ -1,0 +1,10 @@
+Chess pieces by Colin M.L. Burnett, GPL v2 or later (gpl.txt). Original SVG sources included.
+https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+Interface icons by Lucide (lucide-license.txt).
+Logos from www.8090.ai and uwaterloo.ca, property of their respective owners.
+
+
+Fairfax Financial and Home Hardware vector marks adapted to the site's square logo tiles from Wikimedia Commons:
+https://commons.wikimedia.org/wiki/File:Logo_Fairfax_Financial.svg
+https://commons.wikimedia.org/wiki/File:Home_Hardware_Logo.svg
+PE Gate, Rosetta and Go-Phish redrawn from the supplied mockup. All company and project logos belong to their respective owners.

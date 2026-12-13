@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@source not "../mockups";
+
+body {
+  --green: #365c46;
+  --muted: #676c62;
+  --rule: 1px solid #dfdfd6;
+  background: #fbfaf6;
+  color: #242821;
+  font: 17px/1.55 Georgia, serif;
+}
+
+.site {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "profile game"
+    "projects trends"
+    "contact account"
+    "note note";
+  align-content: center;
+  min-height: 100svh;
+  gap: 26px clamp(52px, 7vw, 96px);
+  max-width: 1080px;
+  margin: auto;
+  padding: clamp(36px, 6vh, 80px) clamp(32px, 5%, 68px);
+}
+
+.profile { grid-area: profile; }
+.projects { grid-area: projects; }
+.contact { grid-area: contact; }
+.game { grid-area: game; }
+.trends { grid-area: trends; }
+.chess-profile { grid-area: account; justify-content: end; line-height: normal; }
+footer { grid-area: note; font: 12px/1.5 system-ui; color: var(--muted); }
+
+@media (width > 800px) {
+  html { scrollbar-gutter: stable; }
+}
+
+h1 {
+  font: 400 clamp(44px, 4vw, 58px)/1.08 Georgia, serif;
+  letter-spacing: -.056em;
+  margin-bottom: 16px;
+}
+
+h2, small {
+  font: 12px/1.5 SFMono-Regular, Consolas, monospace;
+  color: var(--muted);
+}
+
+h2 { font-size: 11px; letter-spacing: .105em; text-transform: uppercase; }
+a { color: var(--green); }
+a:hover { text-decoration: underline; text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.entry { gap: 13px; line-height: 1.25; }
+.entry small { font-size: 11.5px; }
+.subtitle { font: 12.5px/1.5 system-ui; color: var(--muted); }
+.contact, .chess-profile { border-top: var(--rule); padding-top: 17px; font-size: 15px; }
+
+.game-link { font: 14px/1.5 SFMono-Regular, Consolas, monospace; }
+.board {
+  touch-action: pan-y pinch-zoom;
+  width: min(100%, 402px);
+  aspect-ratio: 1;
+  align-self: center;
+  background: #efe9d9;
+  box-shadow: 0 1px 2px #293b2410;
+}
+.arrows { margin: 6px auto; font: 24px Georgia, serif; color: var(--green); }
+.arrows button { border-radius: 24px; cursor: pointer; display: grid; place-items: center; width: 52px; height: 44px; }
+.arrows button:disabled { opacity: .3; cursor: default; }
+.arrows button:enabled:is(:hover, :active) { background: #eaece3; }
+.ratings { border-top: var(--rule); padding: 16px 0 6px; }
+.ratings dt, .ratings small { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.ratings dt { font: 13px/1.5 system-ui; color: var(--green); }
+.ratings dd { font: 28px/1.45 Georgia, serif; letter-spacing: -.035em; color: #252c21; }
+.ratings small { font-size: 11px; letter-spacing: normal; }
+.ratings img { opacity: .72; }
+.trends header small { font: 12px system-ui; }
+.metric {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 64px;
+  gap: 14px;
+  align-items: center;
+  min-height: 56px;
+  font-size: 16px;
+}
+.metric small { text-align: right; white-space: nowrap; }
+
+@media (max-width: 920px) {
+  .metric { gap: 7px; grid-template-columns: 45px minmax(0, 1fr) 60px; }
+  .metric small { font-size: 11px; }
+}
+
+@media (max-width: 800px) {
+  .site { display: block; max-width: 510px; padding: 36px 6%; }
+  .entry { font-size: 16px; gap: 10px; }
+  .entry small { font-size: 11px; }
+  .projects, .trends, .contact { margin-top: 26px; }
+  .game { margin-top: 42px; }
+  .chess-profile { margin-top: 20px; justify-content: start; }
+  footer { margin-top: 28px; }
+}
+
+@media (max-width: 390px) {
+  .metric { grid-template-columns: 45px minmax(0, 1fr); gap: 4px 10px; padding: 7px 0; }
+  .metric small { grid-column: 2; text-align: left; }
+}
+
+.entry[aria-expanded="true"] { color: var(--green); }
+.details {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease;
+  font: 13px/1.5 system-ui;
+  color: var(--green);
+}
+.details[aria-hidden="false"] { grid-template-rows: 1fr; }
+.details > div { overflow: hidden; padding-left: 43px; }
+.details p { max-width: 46ch; text-wrap: pretty; }
+.profile .details p { padding-bottom: 10px; }
+.award { padding-top: 3px; font-size: 12px; color: var(--muted); }
+.project-links { display: flex; flex-wrap: wrap; gap: 15px; padding: 5px 0 10px; }
+.project-links a { padding: 3px 0; line-height: 1.6; }
+.project-links a:focus-visible { outline-offset: 1px; }
+@media (max-width: 800px) {
+  .details > div { padding-left: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .details { transition: none; }
+}

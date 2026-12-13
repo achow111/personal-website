@@ -1,0 +1,6 @@
+mockups/
+tests/
+scripts/
+*.tsbuildinfo
+.env*
+AGENTS.md
