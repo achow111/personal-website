@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import Image from "next/image";
 import { formats, peakIcon, username } from "@/data/chess";
 import { snapshotGame, snapshotHistory } from "@/data/snapshot";
@@ -5,6 +7,16 @@ import { loadChess, type ChessData } from "@/lib/chess-api";
 import { ratingTrend } from "@/lib/rating-trend";
 import { createReplay } from "@/lib/replay";
 import { GameViewer } from "./game-viewer";
+
+// Embed the trusted local artwork once, including pieces absent from the final position.
+const symbols = ["w", "b"].flatMap(color =>
+  [..."KQRBNP"].map(type => {
+    const code = color + type;
+    const svg = readFileSync(join(process.cwd(), "public", "pieces", code + ".svg"), "utf8");
+    return svg.replace(/^<svg[^>]*>/, `<symbol id="piece-${code}" viewBox="0 0 45 45">`)
+      .replace("</svg>", "</symbol>");
+  })
+).join("");
 
 async function getChessData(): Promise<ChessData> {
   try {
@@ -50,7 +62,12 @@ function Game({ win, ratings }: Pick<ChessData, "win" | "ratings">) {
         )}
       </header>
       {win && replay ? (
-        <GameViewer key={win.url} replay={replay} ending={win.ending} />
+        <>
+          <svg width="0" height="0" className="absolute" aria-hidden="true">
+            <defs dangerouslySetInnerHTML={{ __html: symbols }} />
+          </svg>
+          <GameViewer key={win.url} replay={replay} ending={win.ending} />
+        </>
       ) : (
         <p>No completed wins yet.</p>
       )}

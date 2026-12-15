@@ -48,10 +48,13 @@ export function ReplayPieces({ replay, turn, jump, reduced }: Props) {
                   <motion.div
                     key={code}
                     data-piece={code}
-                    className="absolute inset-0"
-                    style={{ background: `url(/pieces/${code}.svg) center / 89% no-repeat` }}
+                    className="absolute inset-0 grid place-items-center"
                     {...fade}
-                  />
+                  >
+                    <svg className="size-[89%]" aria-hidden="true">
+                      <use href={`#piece-${code}`} />
+                    </svg>
+                  </motion.div>
                 </AnimatePresence>
               </motion.div>
             );
