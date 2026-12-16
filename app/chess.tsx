@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Image from "next/image";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { formats, peakIcon, username } from "@/data/chess";
 import { snapshotGame, snapshotHistory } from "@/data/snapshot";
 import { loadChess, type ChessData } from "@/lib/chess-api";
 import { ratingTrend } from "@/lib/rating-trend";
 import { createReplay } from "@/lib/replay";
 import { GameViewer } from "./game-viewer";
+import { ExternalLinkIcon } from "./external-link-icon";
 
 // Embed the trusted local artwork once, including pieces absent from the final position.
 const symbols = ["w", "b"].flatMap(color =>
@@ -18,15 +20,19 @@ const symbols = ["w", "b"].flatMap(color =>
   })
 ).join("");
 
-async function getChessData(): Promise<ChessData> {
+async function getChessData() {
   try {
-    return await loadChess(username);
+    const data = await loadChess(username);
+    const replay = data.win && createReplay(data.win.pgn, username);
+    return { ...data, replay, saved: false };
   } catch (error) {
     // Let ISR retain the last good page when a production refresh fails.
-    if (process.env.NODE_ENV !== "development") throw error;
-    console.warn("Chess.com unavailable. Using the local development snapshot.", error);
+    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
+    console.warn("Chess.com unavailable. Using the saved chess snapshot.", error);
     return {
-      win: { ...snapshotGame, format: "blitz" },
+      saved: true,
+      replay: createReplay(snapshotGame.pgn, username),
+      win: { ...snapshotGame, format: "blitz" as const },
       ratings: {
         rapid: { current: 1568, peak: 1721 },
         blitz: { current: 1266, peak: 1372 },
@@ -38,26 +44,33 @@ async function getChessData(): Promise<ChessData> {
 }
 
 export async function Chess() {
-  const { win, ratings, history } = await getChessData();
+  const { history, ...game } = await getChessData();
   return (
     <>
-      <Game win={win} ratings={ratings} />
-      <RatingTrends history={history} />
+      <Game {...game} />
+      <RatingTrends history={history} saved={game.saved} />
     </>
   );
 }
 
-function Game({ win, ratings }: Pick<ChessData, "win" | "ratings">) {
-  const replay = win && createReplay(win.pgn, username);
+function Game({ win, ratings, replay, saved }: Omit<Awaited<ReturnType<typeof getChessData>>, "history">) {
   const format = formats.find(item => item.key === win?.format);
 
   return (
     <section className="game flex flex-col">
       <header className="mt-[5px] mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2>Latest win</h2>
+        <div className="game-heading">
+          <h2>{saved ? "Featured win" : "Latest win"}</h2>
+          {format && replay && (
+            <span className="game-format">
+              <Image src={format.icon} alt="" width={15} height={15} />
+              {format.label}
+            </span>
+          )}
+        </div>
         {win && replay && (
           <a className="game-link" href={win.url}>
-            {format?.label} · vs {replay.opponent} ↗
+            <span>vs</span> {replay.opponent}&nbsp;<ExternalLinkIcon />
           </a>
         )}
       </header>
@@ -77,7 +90,10 @@ function Game({ win, ratings }: Pick<ChessData, "win" | "ratings">) {
             <dt><Image src={icon} alt="" width={15} height={15} />{label}</dt>
             <dd>
               {ratings[key].current ?? "—"}
-              <small><Image src={peakIcon} alt="" width={13} height={13} />Peak {ratings[key].peak ?? "—"}</small>
+              <small title="Peak rating">
+                <Image src={peakIcon} alt="Peak rating" width={13} height={13} />
+                {ratings[key].peak ?? "—"}
+              </small>
             </dd>
           </div>
         ))}
@@ -86,12 +102,12 @@ function Game({ win, ratings }: Pick<ChessData, "win" | "ratings">) {
   );
 }
 
-function RatingTrends({ history }: Pick<ChessData, "history">) {
+function RatingTrends({ history, saved }: Pick<ChessData, "history"> & { saved: boolean }) {
   return (
     <section className="trends">
       <header className="mb-2 flex flex-wrap items-baseline justify-between gap-1">
         <h2>Rating trends</h2>
-        <small>Last 30 rated games each</small>
+        <small>{saved ? "Saved ratings" : <>Last 30 <span className="sr-only">rated </span>games per format</>}</small>
       </header>
       {formats.map(({ key, label }) => (
         <Trend key={key} label={label} samples={history[key]} />
@@ -129,7 +145,7 @@ function Trend({ label, samples }: { label: string; samples: number[] }) {
           strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
         <circle cx="200" cy={endY} r="2.5" fill={color} />
       </svg>
-      <small style={{ color }}>{delta > 0 && "+"}{delta} pts</small>
+      <small style={{ color }}>{delta > 0 && "+"}{delta}<span className="sr-only"> points</span></small>
     </div>
   );
 }

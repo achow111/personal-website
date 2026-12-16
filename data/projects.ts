@@ -1,8 +1,13 @@
+import { GoPhish } from "./go-phish";
+import { Rosetta } from "./rosetta";
+import { Sibyl } from "./sibyl";
+import type { ComponentType } from "react";
+
 export type Project = {
   name: string;
   subtitle: string;
-  description: string;
-  award?: string;
+  story: ComponentType;
+  event: string;
   logo: string;
   links: {
     devpost: string;
@@ -15,8 +20,8 @@ export const projects: Project[] = [
   {
     name: "Sibyl",
     subtitle: "Sustainability fact-checking",
-    description: "Checks corporate sustainability claims against independent evidence, including satellite data and public records.",
-    award: "1st place and Best AI/ML · Hack for Humanity",
+    story: Sibyl,
+    event: "Hack for Humanity 2026",
     logo: "/logos/sibyl.png",
     links: {
       devpost: "https://devpost.com/software/sibyl-x8gpor",
@@ -27,8 +32,8 @@ export const projects: Project[] = [
   {
     name: "Rosetta",
     subtitle: "Live lecture translation",
-    description: "Translates lectures in real time and answers questions with citations from course materials.",
-    award: "3rd place · HackHive",
+    story: Rosetta,
+    event: "HackHive 2026",
     logo: "/logos/rosetta.svg",
     links: {
       devpost: "https://devpost.com/software/rosetta-hq6aby",
@@ -39,7 +44,8 @@ export const projects: Project[] = [
   {
     name: "Go-Phish",
     subtitle: "Phishing detection",
-    description: "Flags suspicious emails and explains which details make them look like phishing attempts.",
+    story: GoPhish,
+    event: "CTRL+HACK+DEL 2024",
     logo: "/logos/go-phish.svg",
     links: {
       devpost: "https://devpost.com/software/go-phish-e7qzo3",

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import type { Replay } from "@/lib/replay";
+import { NavigationArrow } from "./navigation-arrow";
 import { ReplayPieces } from "./replay-pieces";
 
 const controls = [
@@ -39,23 +40,24 @@ export function GameViewer({ replay, ending }: { replay: Replay; ending: string 
     function updateMotion() {
       setReduced(preference.matches);
     }
-    function onKey(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const control = controls.find(item => item.key === event.key);
-      if (!control) return;
-      if (event.target instanceof HTMLElement &&
-          event.target.closest("input, textarea, select, [contenteditable]")) return;
-      event.preventDefault();
-      step(control.direction, control.jump);
-    }
     updateMotion();
     preference.addEventListener("change", updateMotion);
-    document.addEventListener("keydown", onKey);
     return () => {
       preference.removeEventListener("change", updateMotion);
-      document.removeEventListener("keydown", onKey);
     };
-  }, [step]);
+  }, []);
+
+  function onKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const control = controls.find(item => item.key === event.key);
+    if (!control) return;
+    event.preventDefault();
+    // Keep keyboard control when a jump disables the focused playback button.
+    if (event.currentTarget !== event.target) {
+      event.currentTarget.closest(".game")?.querySelector<HTMLElement>(".board")?.focus({ preventScroll: true });
+    }
+    step(control.direction, control.jump);
+  }
 
   const description = move
     ? `Move ${Math.ceil(turn / 2)}, ${move.color === "w" ? "White" : "Black"} ${move.san}`
@@ -66,6 +68,9 @@ export function GameViewer({ replay, ending }: { replay: Replay; ending: string 
       <div
         className="board overflow-hidden rounded"
         role="img"
+        tabIndex={0}
+        onKeyDown={onKey}
+        aria-keyshortcuts="ArrowLeft ArrowRight Home End"
         aria-label={`${description}, ${replay.orientation} at bottom${turn === last ? ", " + ending : ""}`}
         aria-live="polite"
         onTouchStart={event => {
@@ -102,7 +107,7 @@ export function GameViewer({ replay, ending }: { replay: Replay; ending: string 
           <ReplayPieces replay={replay} turn={turn} jump={jump} reduced={reduced} />
         </div>
       </div>
-      <div className="arrows flex justify-center gap-2" role="group" aria-label="Game playback">
+      <div className="arrows flex justify-center gap-2" role="group" onKeyDown={onKey} aria-label="Game playback">
         {controls.map(control => (
           <button
             key={control.key}
@@ -113,13 +118,7 @@ export function GameViewer({ replay, ending }: { replay: Replay; ending: string 
             aria-label={control.label}
             title={`${control.label} (${control.key})`}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <g transform={control.direction < 0 ? "translate(24 0) scale(-1 1)" : undefined}>
-                <path d="M4 12h14m-6-6 6 6-6 6" />
-                {control.jump && <path d="M21 5v14" />}
-              </g>
-            </svg>
+            <NavigationArrow direction={control.direction} jump={control.jump} />
           </button>
         ))}
       </div>

@@ -1,59 +1,67 @@
+import type { ComponentType } from "react";
+import { AgenticTesting } from "./agentic-testing";
+import { ScientistPlatform } from "./scientist-platform";
+import { Fairfax } from "./fairfax";
+import { HomeHardware } from "./home-hardware";
+import { ShenCapital } from "./shen-capital";
+import { PEGate } from "./pe-gate";
+
 export type Experience = {
   organization: string;
+  website: string;
   role: string;
   dates: string;
-  description: string;
+  description: ComponentType;
   logo: string;
 };
 
 export const experience: Experience[] = [
   {
     organization: "8090 Solutions",
+    website: "https://www.8090.ai/",
     role: "Member of Technical Staff",
     dates: "Sep 2026–Present",
-    description: "Testing software with AI agents.",
+    description: AgenticTesting,
     logo: "/logos/8090.svg"
   },
   {
     organization: "8090 Solutions",
+    website: "https://www.8090.ai/",
     role: "Member of Technical Staff",
     dates: "Jan–Apr 2026",
-    description: "Using AI tools to build AI systems.",
+    description: ScientistPlatform,
     logo: "/logos/8090.svg"
   },
   {
     organization: "Fairfax Financial",
+    website: "https://www.fairfax.ca/",
     role: "Software Developer",
     dates: "May–Aug 2025",
-    description: "Building agents that search financial documents.",
-    logo: "/logos/fairfax.svg"
+    description: Fairfax,
+    logo: "/logos/ffh.png"
   },
   {
     organization: "Home Hardware",
+    website: "https://www.homehardware.ca/",
     role: "Software Developer",
     dates: "Sep–Dec 2024",
-    description: "Developing APIs for vendor operations.",
+    description: HomeHardware,
     logo: "/logos/hardware.svg"
   },
   {
     organization: "Shen Capital",
+    website: "https://shencapital.ca/",
     role: "Software Engineer Intern",
     dates: "Jan–Apr 2024",
-    description: "Helping portfolio companies retrieve information with RAG.",
-    logo: "/logos/shen.png"
+    description: ShenCapital,
+    logo: "/logos/shen-icon.png"
   },
   {
     organization: "PE Gate",
+    website: "https://www.pe-gate.com/",
     role: "Junior Financial Analyst",
     dates: "Jul–Aug 2022",
-    description: "Analyzing financial data in Excel.",
+    description: PEGate,
     logo: "/logos/gate.svg"
-  },
-  {
-    organization: "University of Waterloo",
-    role: "Systems Design Engineering",
-    dates: "2023–28",
-    description: "Exploring how people and technology interact.",
-    logo: "/logos/waterloo.svg"
   }
 ];

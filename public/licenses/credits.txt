@@ -8,3 +8,15 @@ Fairfax Financial and Home Hardware vector marks adapted to the site's square lo
 https://commons.wikimedia.org/wiki/File:Logo_Fairfax_Financial.svg
 https://commons.wikimedia.org/wiki/File:Home_Hardware_Logo.svg
 PE Gate, Rosetta and Go-Phish redrawn from the supplied mockup. All company and project logos belong to their respective owners.
+
+Fairfax Financial Holdings icon from https://www.fairfax.ca/wp-content/uploads/cropped-ffh-favicon-270x270.png
+Shen Capital icon from https://shencapital.ca/apple-touch-icon.png
+GitHub and LinkedIn icons from Font Awesome Free 6.7.2 by Fonticons, Inc. (CC BY 4.0), displayed in the site's link color.
+https://github.com/FortAwesome/Font-Awesome/tree/6.x/svgs/brands
+https://creativecommons.org/licenses/by/4.0/
+Sibyl gallery from the team's Hack for Humanity 2026 submission: https://devpost.com/software/sibyl-x8gpor
+Devpost icon from Simple Icons (CC0): https://simpleicons.org/
+YouTube icon from Font Awesome Free 6.7.2 by Fonticons, Inc. (CC BY 4.0), displayed in the site's link color.
+https://creativecommons.org/licenses/by/4.0/
+Rosetta gallery from the team's HackHive 2026 submission: https://devpost.com/software/rosetta-hq6aby
+Go-Phish design board from the team's CTRL+HACK+DEL submission: https://devpost.com/software/go-phish-e7qzo3

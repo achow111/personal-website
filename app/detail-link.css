@@ -1,0 +1,24 @@
+.entry-detail header:has(.detail-link) { position: relative; }
+.detail-link { color: inherit; }
+/* Extend the same link over the logo, leaving the role as plain text. */
+.detail-link::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 0;
+  transform: translateY(-50%);
+  width: 55px;
+  height: 42px;
+  z-index: 1;
+}
+.detail-link:is(:hover, :focus-visible) { color: var(--green); text-decoration: none; }
+header:has(.detail-link) .entry-logo { transition: transform .22s ease-out, filter .22s; }
+header:has(.detail-link:is(:hover, :focus-visible)) .entry-logo {
+  transform: rotate(-5deg) scale(1.1);
+  filter: brightness(1.09) drop-shadow(0 3px 5px #38634730);
+}
+@media (prefers-reduced-motion: reduce) {
+  header:has(.detail-link) .entry-logo { transition: none; }
+}
+@media (width > 800px) {
+  .entry-detail article:has(.detail-link) { margin-left: -10px; padding-left: 10px; }
+}

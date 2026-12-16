@@ -1,0 +1,164 @@
+.project-icons {
+  display: flex;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.project-icons a {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 33px;
+  height: 40px;
+}
+.project-icons a::after {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  background: #293b30;
+  color: white;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: normal;
+  border-radius: 6px;
+  padding: 5px 9px;
+  pointer-events: none;
+}
+.project-icons a:is(:hover,:focus-visible)::after { content: attr(data-label); }
+.project-icons a:is(:hover,:focus-visible) span { transform: rotate(-5deg) scale(1.1); }
+.project-award {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: var(--rule);
+  margin-top: 0;
+  padding: 10px 0;
+  font-size: 15px;
+  color: var(--green);
+}
+.project-award span {
+  width: 17px;
+  height: 17px;
+  background: #936813;
+  mask: url("/icons/trophy.svg") center / contain no-repeat;
+}
+.project-picture > button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.75;
+  background: var(--paper);
+  border-radius: 9px;
+  overflow: hidden;
+  position: relative;
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+}
+.project-picture img, .viewer-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* Fade a complete slide over the opaque previous slide, including its margins. */
+.gallery-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  pointer-events: none;
+}
+.gallery-layer[data-state="pending"] { opacity: 0; }
+.gallery-layer[data-state="incoming"] { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-layer[data-state="incoming"] { animation: gallery-fade 220ms ease-in-out; }
+  .gallery-caption { animation: gallery-caption-in 220ms ease-out; }
+}
+@keyframes gallery-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gallery-caption-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.project-picture figcaption, .viewer-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.project-picture figcaption { margin-top: 4px; }
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.gallery-controls span { min-width: 4ch; text-align: center; }
+.gallery-controls button, .viewer-bar > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--green);
+  cursor: pointer;
+  border-radius: 24px;
+}
+.gallery-controls button:is(:hover, :active) { background: #eaece3; }
+.project-viewer {
+  margin: auto;
+  width: min(94vw, 1040px);
+  max-width: 94vw;
+  max-height: 94dvh;
+  background: var(--paper);
+  border-radius: 12px;
+  color: inherit;
+}
+.project-viewer::backdrop { background: #142219a8; backdrop-filter: blur(4px); }
+.viewer-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.75;
+  max-height: calc(94dvh - 61px);
+  background: var(--paper);
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+}
+.viewer-bar {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding: 8px 16px;
+  border-top: var(--rule);
+}
+.viewer-bar > button { font-size: 15px; }
+.viewer-bar > button:hover { text-decoration: underline; text-underline-offset: 4px; }
+html:has(.project-viewer[open]) { overflow: hidden; }
+@media (width < 520px) {
+  .viewer-stage { max-height: calc(94dvh - 97px); }
+  .viewer-bar { grid-template-columns: 1fr auto; }
+  .viewer-bar > span { grid-column: 1 / -1; min-height: 36px; display: grid; align-items: center; }
+}
+@media (width < 420px) {
+  .entry-detail header:has(.project-icons) { gap: 8px; }
+  .project-icons a { width: 30px; }
+  .project-award { gap: 6px; font-size: 14px; }
+}
+.entry-detail header + .project-story { padding-top: 0; }
+
+/* Show each row of the original Go-Phish board without stretching its screens. */
+.project-picture > button:has([data-view]), .viewer-stage:has([data-view]) {
+  container-type: size;
+  overflow: hidden;
+}
+:is(.project-picture, .viewer-stage) img:is([data-view="detection"], [data-view="rewards"]) {
+  inset: 50% auto auto 50%;
+  width: min(140.26cqw, 245.46cqh);
+  max-width: none;
+  height: auto;
+  transform: translate(-39.68%, -25.96%);
+  clip-path: inset(4.4% 24.67% 52.4% 4.04%);
+}
+:is(.project-picture, .viewer-stage) img[data-view="rewards"] {
+  transform: translate(-39.68%, -76.7%);
+  clip-path: inset(55.2% 24.67% 1.8% 4.04%);
+}
