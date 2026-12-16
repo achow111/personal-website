@@ -1,3 +1,4 @@
+import { previewPosition } from "@/lib/preview-move";
 import { getChessData } from "@/lib/chess-data";
 import Image from "next/image";
 import { Entry, EntryProvider } from "./entry";
@@ -17,10 +18,12 @@ const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const siteUrl = process.env.SITE_URL || `https://${productionHost || "aaronchow.dev"}`;
 const title = `${profile.name} — Software Engineer`;
 export async function generateMetadata() {
-  const { win } = await getChessData();
+  const { win, replay } = await getChessData();
   const gameId = win?.url.split("/").filter(Boolean).pop();
   const image = {
-    url: gameId ? `/social-preview.png?game=${encodeURIComponent(gameId)}` : "/social-preview.png",
+    url: gameId && replay
+      ? `/social-preview.png?game=${encodeURIComponent(gameId)}&board=${previewPosition(replay)}`
+      : "/social-preview.png",
     width: 1200,
     height: 630,
     alt: "Aaron Chow, software engineer and University of Waterloo student. AI systems and infrastructure, alongside a chessboard.",
