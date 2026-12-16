@@ -47,17 +47,24 @@ export function GameViewer({ replay, ending }: { replay: Replay; ending: string 
     };
   }, []);
 
-  function onKey(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const control = controls.find(item => item.key === event.key);
-    if (!control) return;
-    event.preventDefault();
-    // Keep keyboard control when a jump disables the focused playback button.
-    if (event.currentTarget !== event.target) {
-      event.currentTarget.closest(".game")?.querySelector<HTMLElement>(".board")?.focus({ preventScroll: true });
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const control = controls.find(item => item.key === event.key);
+      if (!control || document.querySelector("dialog[open]")) return;
+      const target = event.target;
+      if (!(target instanceof Element) || target.closest("input, textarea, select, [contenteditable], [role=slider]")) return;
+      const playback = target.closest(".arrows");
+      // Preserve normal Home/End page scrolling outside the replay.
+      if (control.jump && !playback && !target.closest(".board")) return;
+      event.preventDefault();
+      // A move can disable the focused playback button.
+      playback?.closest(".game")?.querySelector<HTMLElement>(".board")?.focus({ preventScroll: true });
+      step(control.direction, control.jump);
     }
-    step(control.direction, control.jump);
-  }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [step]);
 
   const description = move
     ? `Move ${Math.ceil(turn / 2)}, ${move.color === "w" ? "White" : "Black"} ${move.san}`
@@ -69,7 +76,6 @@ export function GameViewer({ replay, ending }: { replay: Replay; ending: string 
         className="board overflow-hidden rounded"
         role="img"
         tabIndex={0}
-        onKeyDown={onKey}
         aria-keyshortcuts="ArrowLeft ArrowRight Home End"
         aria-label={`${description}, ${replay.orientation} at bottom${turn === last ? ", " + ending : ""}`}
         aria-live="polite"
@@ -107,7 +113,7 @@ export function GameViewer({ replay, ending }: { replay: Replay; ending: string 
           <ReplayPieces replay={replay} turn={turn} jump={jump} reduced={reduced} />
         </div>
       </div>
-      <div className="arrows flex justify-center gap-2" role="group" onKeyDown={onKey} aria-label="Game playback">
+      <div className="arrows flex justify-center gap-2" role="group" aria-label="Game playback">
         {controls.map(control => (
           <button
             key={control.key}
