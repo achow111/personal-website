@@ -1,12 +1,10 @@
+import type { ChessData } from "@/lib/chess-api";
+import { getChessData } from "@/lib/chess-data";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Image from "next/image";
-import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import { formats, peakIcon, username } from "@/data/chess";
-import { snapshotGame, snapshotHistory } from "@/data/snapshot";
-import { loadChess, type ChessData } from "@/lib/chess-api";
+import { formats, peakIcon } from "@/data/chess";
 import { ratingTrend } from "@/lib/rating-trend";
-import { createReplay } from "@/lib/replay";
 import { GameViewer } from "./game-viewer";
 import { ExternalLinkIcon } from "./external-link-icon";
 
@@ -19,29 +17,6 @@ const symbols = ["w", "b"].flatMap(color =>
       .replace("</svg>", "</symbol>");
   })
 ).join("");
-
-async function getChessData() {
-  try {
-    const data = await loadChess(username);
-    const replay = data.win && createReplay(data.win.pgn, username);
-    return { ...data, replay, saved: false };
-  } catch (error) {
-    // Let ISR retain the last good page when a production refresh fails.
-    if (process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
-    console.warn("Chess.com unavailable. Using the saved chess snapshot.", error);
-    return {
-      saved: true,
-      replay: createReplay(snapshotGame.pgn, username),
-      win: { ...snapshotGame, format: "blitz" as const },
-      ratings: {
-        rapid: { current: 1568, peak: 1721 },
-        blitz: { current: 1266, peak: 1372 },
-        bullet: { current: 1340, peak: 1402 },
-      },
-      history: snapshotHistory,
-    };
-  }
-}
 
 export async function Chess() {
   const { history, ...game } = await getChessData();

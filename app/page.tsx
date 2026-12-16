@@ -1,3 +1,4 @@
+import { getChessData } from "@/lib/chess-data";
 import Image from "next/image";
 import { Entry, EntryProvider } from "./entry";
 import { profile } from "@/data/profile";
@@ -13,34 +14,38 @@ import { ExternalLinkIcon } from "./external-link-icon";
 export const revalidate = 43200;
 
 const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const siteUrl = process.env.SITE_URL || `https://${productionHost || "aaron-chow.vercel.app"}`;
+const siteUrl = process.env.SITE_URL || `https://${productionHost || "aaronchow.dev"}`;
 const title = `${profile.name} — Software Engineer`;
-const image = {
-  url: "/social-preview.png",
-  width: 1200,
-  height: 630,
-  alt: "Aaron Chow, software engineer and University of Waterloo student. AI systems and infrastructure, alongside a chessboard.",
-};
+export async function generateMetadata() {
+  const { win } = await getChessData();
+  const gameId = win?.url.split("/").filter(Boolean).pop();
+  const image = {
+    url: gameId ? `/social-preview.png?game=${encodeURIComponent(gameId)}` : "/social-preview.png",
+    width: 1200,
+    height: 630,
+    alt: "Aaron Chow, software engineer and University of Waterloo student. AI systems and infrastructure, alongside a chessboard.",
+  };
 
-export const metadata = {
-  title,
-  description: profile.description,
-  metadataBase: new URL(siteUrl),
-  alternates: { canonical: siteUrl },
-  openGraph: {
-    type: "website",
+  return {
     title,
     description: profile.description,
-    url: siteUrl,
-    images: [image],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description: profile.description,
-    images: [image],
-  },
-};
+    metadataBase: new URL(siteUrl),
+    alternates: { canonical: siteUrl },
+    openGraph: {
+      type: "website",
+      title,
+      description: profile.description,
+      url: siteUrl,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: profile.description,
+      images: [image],
+    },
+  };
+}
 
 function Profile() {
   return (
